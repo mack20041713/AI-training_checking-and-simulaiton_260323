@@ -1,0 +1,53 @@
+/**
+ * 웹 앱 접속 시 실행되는 함수
+ * index.html 파일을 렌더링하여 화면에 출력합니다.
+ */
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('index')
+    .setTitle('교육 만족도 설문지')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/**
+ * HTML에서 폼 데이터를 전달받아 스프레드시트에 저장하는 함수
+ * @param {Object} formData 사용자 입력 데이터
+ */
+function processForm(formData) {
+  try {
+    // 현재 활성화된 스프레드시트를 가져옵니다.
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheets()[0]; // 첫 번째 시트 선택
+
+    // 시트가 비어있을 경우 헤더(제목 행)를 생성합니다.
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow([
+        "타임스탬프", 
+        "작성자 이름", 
+        "참여일", 
+        "과정명", 
+        "새롭게 알게 된 점", 
+        "소감", 
+        "꼭 적용하고 싶은 점"
+      ]);
+      // 헤더 디자인 설정 (굵게)
+      sheet.getRange(1, 1, 1, 7).setFontWeight("bold").setBackground("#f0fdf4");
+    }
+
+    // 데이터를 시트에 추가합니다.
+    sheet.appendRow([
+      new Date(), // 제출 시간
+      formData.userName,
+      formData.participationDate,
+      formData.courseName,
+      formData.newLearning,
+      formData.feedback,
+      formData.applicationPoint
+    ]);
+
+    return "Success";
+  } catch (error) {
+    console.error("저장 중 오류 발생:", error);
+    throw new Error("데이터 저장 중 문제가 발생했습니다.");
+  }
+}
